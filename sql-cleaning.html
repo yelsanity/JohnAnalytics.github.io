@@ -1,0 +1,309 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+    <title>Data Cleaning Using SQL</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Link directly to the generic style sheet -->
+    <link rel="stylesheet" href="assets/css/generic-page.css">
+</head>
+<body>
+
+    <!-- This wrapper centers everything on the screen and limits line-width for readability -->
+    <div class="generic-wrapper">
+        
+        <!-- Top Navigation Header -->
+        <header class="generic-header">
+        </header>
+
+        <!-- Your Case Study Content -->
+        <main class="generic-content">
+            <h1>Data Cleaning Using SQL</h1>
+
+            <h2>Project Overview</h2>
+            <p>In the world of data, we often encounter raw datasets that are messy and inconsistent. Common issues include inconsistent formatting, missing or blank values, duplicate records, and incorrect data types.</p>
+            <p>In this project, we demonstrate how to handle these types of data quality issues using a synthetic B2B CRM dataset containing company and employee information. Using MySQL, we apply various data cleaning and validation techniques to standardize values, handle missing data, remove duplicate records, and ensure consistency across tables.</p>
+            <p>These steps help ensure the accuracy and reliability of the dataset for analysis and reporting.</p>
+
+            <h2>Tools Used</h2>
+            <ul>
+                <li>MySQL</li>
+            </ul>
+			<h2>Data Source</h2>
+            <ul>
+                <li>Kaggle : B2B CRM & Marketing Dataset </li>
+            </ul>
+            <h2>Objectives</h2>
+            <ul>
+				<li>Validate Data</li>
+                <li>Handle missing and blank values</li>
+                <li>Standardize text formats and casing</li>
+                <li>Correct numeric formatting and units</li>
+                <li>Convert data types</li>
+            </ul>
+
+            <h2>Key SQL Techniques</h2>
+            <ul>
+                <li>UPDATE</li>
+                <li>CREATE TABLE</li>
+                <li>CASE WHEN</li>
+                <li>LOWER(TRIM())</li>
+                <li>ALTER TABLE</li>
+                <li>REGEXP_LIKE</li>
+                <li>COLLATE</li>
+                <li>UNION ALL</li>
+            </ul>
+
+            <h2>Creating Database Schema</h2>
+            <p>Before we can clean the data, we need to create a database schema in MySQL to hold our tables. Usually in creating Database Schema we are going to define the structure of the table, columns and their data types as well as any relationships between tables, but for now we are just using the table structure of our .csv files to create the tables in MySQL.
+
+
+			<article class="col-6 col-12-xsmall work-item">
+        	<img src="images/data_cleaning_sql_img/create_schema.png" alt="Data Cleaning Using SQL" style="width: 100%; height: auto;"/>
+
+
+			<h2>Importing Data</h2>
+            <p>we are now going to start importing our data from a .csv file using the import wizard of mysql, we are going to right click the the tables from the left side panel then select table data import wizard</p>                
+
+			<article class="col-6 col-12-xsmall work-item">
+        	<img src="images/data_cleaning_sql_img/import_table.png" alt="Data Cleaning Using SQL" style="width: 100%; height: auto;"/>
+
+            <p></p>
+            <p>we need to indicate the filepath of our csv file</p>
+
+			<article class="col-6 col-12-xsmall work-item">
+        	<img src="images/data_cleaning_sql_img/file_path_imp.png" alt="Data Cleaning Using SQL" style="width: 100%; height: auto;"/>
+
+            <p></p>
+            <p>then name the table on our preference</p>
+
+
+			<article class="col-6 col-12-xsmall work-item">
+        	<img src="images/data_cleaning_sql_img/name_table.png" alt="Data Cleaning Using SQL" style="width: 100%; height: auto;"/>
+ 
+            <p></p>
+            <p>then customize data type based on the content or values of each columns</p>
+
+			<article class="col-6 col-12-xsmall work-item">
+        	<img src="images/data_cleaning_sql_img/customization.png" alt="Data Cleaning Using SQL" style="width: 100%; height: auto;"/>
+
+            <p></p>
+            <p>and after that we can start the import process</p>
+
+			<article class="col-6 col-12-xsmall work-item">
+        	<img src="images/data_cleaning_sql_img/start_import.png" alt="Data Cleaning Using SQL" style="width: 100%; height: auto;"/>
+
+            <p></p>
+            <p>we encountered some error here we got a mismatch for row numbers from our csv and our import table we have 690 rows on the import but we have 735 on our csv including the header column</p>
+
+			<article class="col-6 col-12-xsmall work-item">
+        	<img src="images/data_cleaning_sql_img/import_mismatch.png" alt="Data Cleaning Using SQL" style="width: 100%; height: auto;"/>
+
+            <p></p>
+            <p>we are going to drop the table that we created and then we are going to re-import the data from the csv and changing the data types into text, the reason why some rows are not imported because it doe snot match the data type </p>
+
+			<article class="col-6 col-12-xsmall work-item">
+        	<img src="images/data_cleaning_sql_img/drop.png" alt="Data Cleaning Using SQL" style="width: 100%; height: auto;"/>
+
+            <p></p>
+
+            <article class="col-6 col-12-xsmall work-item">
+        	<img src="images/data_cleaning_sql_img/turn_to_text.png" alt="Data Cleaning Using SQL" style="width: 100%; height: auto;"/>
+
+            <p></p>
+            <p>after we changed the data type to text and started the import process we got all rows imported successfully</p>
+
+            <article class="col-6 col-12-xsmall work-item">
+        	<img src="images/data_cleaning_sql_img/correct_output.png" alt="Data Cleaning Using SQL" style="width: 100%; height: auto;"/>
+
+
+
+			<h2>Data Assessment and Planning</h2>
+            <p>Before jumping into any queries, the first step is to glance at the dataset and come up with a strategy what columns do we have, what type of data do they hold, and what problems should we be looking for</p>
+            <p>By just looking at the columns we can already group them into two categories:</p>
+            <ul>
+                <li>Categorical - these are text columns whose values should belong to a fixed set of options. Here we check for misspellings, inconsistent casing, and any nulls or blanks that slipped</li>
+                <li>Numeric - these columns should follow a specific format or pattern. Aside from format checks, we also need to account for null and blank values and decide how to handle them.</li>
+            </ul>
+
+			<article class="col-6 col-12-xsmall work-item">
+        	<img src="images/data_cleaning_sql_img/glance.png" alt="Data Cleaning Using SQL" style="width: 100%; height: auto;"/>
+           
+
+            <h2>Validating Data</h2>
+
+            <h3>Validating Categorical Columns</h3>
+            <p>To validate categorical columns, we pull the distinct values along with their occurrence by grouping each column by its value and aggregating the row count to get the occurrence ordering them by name as well to make the results easier to scan. The count itself can already be a hint that something is off, a misspelled value will usually appear far less than its correct counterpart.</p>
+            <p>We also need to account for casing inconsistencies. MySQL is case-insensitive by default, meaning "Small" and "small" would be treated as the same value. To get around this we use COLLATE utf8mb4_bin which forces a case-sensitive comparison, so values with different casing are treated as distinct making those inconsistencies visible.</p>
+            <p>On the cleaning side, this is also straightforward to fix. Wrapping values in TRIM(LOWER()) ensures everything follows the same casing and any leading or trailing spaces are removed.</p> 
+
+			<article class="col-6 col-12-xsmall work-item">
+        	<img src="images/data_cleaning_sql_img/categorical_v.png" alt="Data Cleaning Using SQL" style="width: 100%; height: auto;"/>
+            
+            <p></p>
+
+            <p>looking at the result we can already spot some values that has occurrence of 1 that are likely misspelled or inconsistent. we will validate same categorical columns by using same query</p>
+            <p>Another thing I like to do when validating is consolidate everything into a single validation query  so instead of running each column one by one, I can see all the results in one go.Since every column returns the same three fieldscolumn name, distinct value, and occurrence we can stack them all together using UNION ALL into one clean result set.</p>
+            
+            <article class="col-6 col-12-xsmall work-item">
+        	<img src="images/data_cleaning_sql_img/colum_val_table.png" alt="Data Cleaning Using SQL" style="width: 100%; height: auto;"/>
+            
+            <p></p>
+
+            <h3>Validating Numerical Columns</h3>
+            <p>The usual problems we run into with numerical columns are values that don't follow the expected pattern sometimes we get text mixed in where there should only be numbers, or numbers followed by stray text. To catch these, we use REGEXP_LIKE(), a function that checks whether a value matches a given pattern. There's a wide range of patterns we can build depending on what we're validating.</p>
+            <p>Here are the patterns used for our numerical columns:</p>
+            <ul>
+                <li>^[0-9]+\.[0-9]+$ - used for Annual_Revenue and Conversion_Rate. Matches any number of digits, followed by a period, followed by any number of digits (i.e. a decimal value).</li>
+                <li>^[0-9]{1,3}$ - used for Marketing_Spend. Matches a number with 1 to 3 digits.</li>
+                <li>^[0-9]+$ - used for Leads_Generated, Days_Since_Last_Purchase, and Total_Purchases_Last_Year. Matches any whole number, regardless of length.</li>
+                <li>^[A-Z]\*+ [A-Z]\*+$ - used for Sales_Rep. Matches values that start with a capital letter followed by any number of asterisks, repeated for the second name (e.g. J*** D***).</li>
+            </ul> 
+            
+            <p></p>
+
+            <p>so here are some of the actual query we made</p>
+
+            <article class="col-6 col-12-xsmall work-item">
+                <!-- Image Container -->
+                <div style="display: flex; gap: 10px;">
+                <img src="images/data_cleaning_sql_img/num1_pattern.png" alt="Data Cleaning Using SQL" style="width: 50%; height: auto;"/>
+                <img src="images/data_cleaning_sql_img/num2_pattern.png" alt="Your Second Image Description" style="width: 50%; height: auto;"/>
+                </div>
+            </article>
+
+
+            <p></p>
+
+            <p>applying same strategy so we can validate them using one query instead of by combining the validation by union all</p>
+
+            <article class="col-6 col-12-xsmall work-item">
+        	<img src="images/data_cleaning_sql_img/num_char_val.png" alt="Data Cleaning Using SQL" style="width: 100%; height: auto;"/>
+
+            <p></p>
+
+            <p>
+             so by using this technique we can easily spot null or blank values and invalid entries that don't follow the expected pattern. We can then decide how to handle these issues, whether it's by correcting them, removing them, or imputing values based on the context of our analysis.
+            </p>
+
+
+			<h2>Data Cleaning</h2>
+            <p>After a successful validation, we move on to cleaning. The first step is to create a staging table a copy of our original companies table where all the cleaning happens. This ensures we never touch the raw data, which is important since it could be connected to an ETL pipeline or other downstream processes that we don't want to disrupt.</p>
+            
+            <article class="col-6 col-12-xsmall work-item">
+        	<img src="images/data_cleaning_sql_img/stage_table.png" alt="Data Cleaning Using SQL" style="width: 100%; height: auto;"/>
+
+            <p></p>
+
+			<h2>Categorical Columns</h2>
+            <p>During validation, we already identified the misspelled values most of them only occurred once or twice, which made them easy to spot against the correct spelling's much higher count. To fix these, we use a CASE statement that maps the misspelled value to the correct one. We also wrap everything in LOWER(TRIM()) so casing and spacing inconsistencies are handled at the same time. For values that were misspelled in more than one way, we use IN to group all the variations together and correct them in a single condition  since we already know exactly what we're looking for from the validation step.</p>
+            <p>As for the null or blank values, there's no way for us to infer what they should be. In a real scenario, the first step would be to check with colleagues who might know the correct values, and if that doesn't work, look for any other data or clues that could help fill them in. In this case, none of that is available, so we set them to 'Unknown'.</p>
+            
+            <article class="col-6 col-12-xsmall work-item">
+        	<img src="images/data_cleaning_sql_img/cleam_cat.png" alt="Data Cleaning Using SQL" style="width: 100%; height: auto;"/>
+
+            <p></p>
+
+            <h2>Numerical Columns</h2>
+            <p>Numerical columns come with their own quirks. Take Annual_Revenue the pattern itself is already correct, but during validation we found 4 rows with blank values. Since there's no way to infer what these should be, and they make up less than 1% of the total rows, we filled them in with the column average. This is just how I chose to handle it for this project so the full dataset stays usable how nulls and blanks should actually be handled really depends on your company's data policies.</p>
+            
+            <p></p>
+            
+            <article class="col-6 col-12-xsmall work-item">
+        	<img src="images/data_cleaning_sql_img/clean_num.png" alt="Data Cleaning Using SQL" style="width: 100%; height: auto;"/>
+            
+            <p>Another common issue with numerics is mixed formats  for example, some values show up as 30k while others are written as 30000. The column header already tells us the expected unit is in thousands (K), so we strip out the letters and, for values written in full like 30000, divide by 1000 to bring everything back to the same unit.</p>
+
+            <article class="col-6 col-12-xsmall work-item">
+        	<img src="images/data_cleaning_sql_img/clean_num2.png" alt="Data Cleaning Using SQL" style="width: 100%; height: auto;"/>
+
+            <p></p>
+
+            <p>after that one other thing I like to do is avoid altering the raw values immediately. Instead, I create a new column for each cleaned version and place it side by side with its original counterpart. this way I can visually compare the before and after, and easily catch any mistakes in the cleaning logic before committing to it. We then populate these new columns using the same CASE WHEN technique used for the other transformations.</p>
+
+            <article class="col-6 col-12-xsmall work-item">
+        	<img src="images/data_cleaning_sql_img/compare_table.png" alt="Data Cleaning Using SQL" style="width: 100%; height: auto;"/>
+
+            <p>this is how we put our cleaned values on our newly created columns</p>
+
+            <article class="col-6 col-12-xsmall work-item">
+        	<img src="images/data_cleaning_sql_img/update_content.png" alt="Data Cleaning Using SQL" style="width: 100%; height: auto;"/>
+
+            <p></p>
+            
+            <h2>Validating the Cleaned Data</h2>
+            <p>With the cleaning done, the next step is to re-run our validation queries on the cleaned columns to confirm everything worked as expected.</p>
+            <p>For categorical columns, we no longer see any values with a single occurrence every value now falls under the correct, expected category.</p>
+            
+            <article class="col-6 col-12-xsmall work-item">
+        	<img src="images/data_cleaning_sql_img/val_clean_cat.png" alt="Data Cleaning Using SQL" style="width: 100%; height: auto;"/>
+            
+            <p>For numerical columns, it's even easier to spot the validation now shows zero nulls, blanks, or invalid entries across the board.</p>
+            
+            <article class="col-6 col-12-xsmall work-item">
+        	<img src="images/data_cleaning_sql_img/val_clean_num.png" alt="Data Cleaning Using SQL" style="width: 100%; height: auto;"/>
+
+
+            <h2>Finalizing the Dataset</h2>
+            <p>For the final step, we create a new table called companies_cln to hold our finished, cleaned dataset. This is also where we set the proper data types for each column during the initial import, everything was loaded as text so that no rows would be rejected for not matching a type. Now that the data is clean, we can safely assign the correct types.</p>
+            
+            <p>creating the companies_cln table copying the contents of the companies_staging</p>
+
+            <article class="col-6 col-12-xsmall work-item">
+        	<img src="images/data_cleaning_sql_img/final1.png" alt="Data Cleaning Using SQL" style="width: 100%; height: auto;"/>
+
+            <p>then we will rename some of the column headers like the annula revenue and marketing spend because  we can see a probable typographical glitch there</p>
+
+            <article class="col-6 col-12-xsmall work-item">
+        	<img src="images/data_cleaning_sql_img/final2.png" alt="Data Cleaning Using SQL" style="width: 100%; height: auto;"/>
+
+            <p>also changing the data types to its proper data type if you could remember during our import we changed our dat taypes to text so we could get all the data from our csv and bypass the data type restrictions</p>
+
+            <article class="col-6 col-12-xsmall work-item">
+        	<img src="images/data_cleaning_sql_img/final2.1.png" alt="Data Cleaning Using SQL" style="width: 100%; height: auto;"/>
+            
+            <p>then we change the values to the correct values using UPDATE and SET functions</p>
+
+            <article class="col-6 col-12-xsmall work-item">
+        	<img src="images/data_cleaning_sql_img/final3.png" alt="Data Cleaning Using SQL" style="width: 100%; height: auto;"/>
+
+            <p>now we got our correct values its now time to drop our helper columns</p>
+
+            <article class="col-6 col-12-xsmall work-item">
+        	<img src="images/data_cleaning_sql_img/final4.png" alt="Data Cleaning Using SQL" style="width: 100%; height: auto;"/>
+
+            <p>With that we got our clean dataset, our data is ready for EDA.</p>
+            
+            <h2>Summary</h2>
+            <p>In this project, we validated and cleaned a synthetic B2B CRM dataset using MySQL:</p>
+            <ul>
+                <li>Imported raw CSV data, working around row-rejection issues by initially loading all columns as text</li>
+                <li>Profiled the dataset by splitting columns into categorical and numerical groups, each with its own validation approach</li>
+                <li>Used COLLATE utf8mb4_bin and grouped counts to catch misspellings and casing inconsistencies in categorical columns</li>
+                <li>Used REGEXP_LIKE() to validate numerical columns against expected patterns</li>
+                <li>Consolidated validation checks across multiple columns into single queries using UNION ALL</li>
+                <li>Created a staging table to clean data without altering the raw source</li>
+                <li>Corrected misspelled and inconsistently cased categorical values using CASE and LOWER(TRIM())</li>
+                <li>Standardized numeric formats (e.g. unit conversions) and filled missing values using column averages or group-based averages where appropriate</li>
+                <li>Filled unresolvable nulls/blanks in categorical columns with 'Unknown'</li>
+                <li>Created side-by-side cleaned columns to visually verify changes before finalizing</li>
+                <li>Re-validated all cleaned columns to confirm no remaining issues</li>
+                <li>Created a final companies_cln table with corrected column names, proper data types, and cleaned values, ready for EDA</li>
+            </ul> 
+
+            <!-- A neat styled link or button for GitHub -->
+            <h2>GitHub Repository</h2>
+            <p>
+                <a href="https://github.com/yourusername/sql-data-cleaning" class="project-link">
+                    View Code on GitHub
+                </a>
+            </p>
+
+            <br><br>
+            <a href="index.html" class="back-link">← Back to Portfolio</a>
+        </main>
+
+    </div>
+
+</body>
+</html>

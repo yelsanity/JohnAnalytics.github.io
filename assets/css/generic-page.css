@@ -1,0 +1,99 @@
+/* ==========================================
+   GLOBAL RESET & FONTS
+   ========================================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #444;
+    background-color: #ffffff;
+    line-height: 1.6;
+}
+
+/* ==========================================
+   GENERIC PAGE LAYOUT (Centered Grid)
+   ========================================== */
+.generic-wrapper {
+    max-width: 900px; /* Limits reading width for clean aesthetics */
+    margin: 0 auto;   /* Magic rule that centers the page horizontally */
+    padding: 2rem;
+}
+
+/* Top Header Bar */
+.generic-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid #eee;
+    margin-bottom: 3rem;
+}
+
+.generic-header .logo {
+    text-decoration: none;
+    color: #111;
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+/* Headings & Typography */
+.generic-content h1 {
+    font-size: 2.5rem;
+    color: #111;
+    margin-bottom: 1.5rem;
+}
+
+.generic-content h2 {
+    font-size: 1.5rem;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    color: #222;
+}
+
+.generic-content p {
+    font-size: 1.1rem;
+    margin-bottom: 1.5rem;
+    color: #555;
+    text-align: justify; /* Cleans up text alignment */
+}
+
+/* Lists and Bullets */
+.generic-content ul {
+    margin-bottom: 1.5rem;
+    padding-left: 1.5rem;
+}
+
+.generic-content li {
+    font-size: 1.1rem;
+    color: #555;
+    margin-bottom: 0.5rem;
+}
+
+/* Links & Buttons */
+.project-link {
+    display: inline-block;
+    background-color: #24292e; /* GitHub Dark Gray */
+    color: #ffffff;
+    text-decoration: none;
+    padding: 0.6rem 1.2rem;
+    border-radius: 4px;
+    font-weight: bold;
+    transition: background-color 0.2s ease;
+}
+
+.project-link:hover {
+    background-color: #444;
+}
+
+.back-link {
+    color: #3498db;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
