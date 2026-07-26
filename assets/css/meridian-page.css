@@ -1,0 +1,206 @@
+/* ==========================================
+   MERIDIAN PROJECT PAGE — ADDITIVE STYLES
+   Load this AFTER generic-page.css.
+   Only adds new components; does not override
+   the shared base so other project pages stay safe.
+   ========================================== */
+
+:root {
+    --meridian-accent: #2fae8b;   /* teal, matches the dashboard's palette */
+    --meridian-accent-dark: #1f8a6d;
+    --meridian-surface: #f6f8f7;
+    --meridian-border: #e5e9e7;
+}
+
+/* ---------- Hero section ---------- */
+.meridian-hero {
+    margin-bottom: 2rem;
+}
+
+.meridian-hero .eyebrow {
+    font-size: 0.85rem;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.5rem;
+}
+
+.meridian-hero h1 {
+    margin-bottom: 0.5rem;
+}
+
+.meridian-hero .subtitle {
+    font-size: 1.1rem;
+    color: #666;
+    text-align: left;
+    max-width: 640px;
+    margin-bottom: 1rem;
+}
+
+/* ---------- Tech stack pills ---------- */
+.tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+}
+
+.tag-pill {
+    display: inline-block;
+    background-color: var(--meridian-surface);
+    border: 1px solid var(--meridian-border);
+    color: #555;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 999px;
+}
+
+/* ---------- Hero / section screenshots ---------- */
+.hero-image {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    border: 1px solid var(--meridian-border);
+    margin-bottom: 2rem;
+    display: block;
+}
+
+/* ---------- Key stat cards ---------- */
+.stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 2rem;
+}
+
+@media (max-width: 640px) {
+    .stat-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+.stat-card {
+    border: 1px solid var(--meridian-border);
+    background-color: var(--meridian-surface);
+    border-radius: 8px;
+    padding: 0.9rem 1rem;
+}
+
+.stat-card .stat-label {
+    font-size: 0.78rem;
+    color: #888;
+    margin-bottom: 4px;
+}
+
+.stat-card .stat-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #222;
+}
+
+/* ---------- Section divider ---------- */
+.generic-content .section-divider {
+    border: none;
+    border-top: 1px solid var(--meridian-border);
+    margin: 2rem 0;
+}
+
+/* ---------- Code / query blocks ---------- */
+.code-block {
+    background-color: #24292e;
+    color: #e6edf3;
+    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    padding: 1rem 1.25rem;
+    border-radius: 6px;
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+    white-space: pre;
+}
+
+/* ---------- Screenshot + caption ---------- */
+.figure {
+    margin-bottom: 1.75rem;
+}
+
+.figure img {
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+    border: 1px solid var(--meridian-border);
+    display: block;
+}
+
+.figure .caption {
+    font-size: 0.85rem;
+    color: #888;
+    text-align: left;
+    margin-top: 6px;
+    margin-bottom: 0;
+    font-style: italic;
+}
+
+/* ---------- Callout / caveat box ---------- */
+.callout {
+    background-color: #fff8ec;
+    border-left: 3px solid #e0a800;
+    padding: 0.85rem 1rem;
+    font-size: 0.95rem;
+    color: #6b5900;
+    border-radius: 4px;
+    margin-bottom: 1.5rem;
+    text-align: left;
+}
+
+/* ---------- Button row (dashboard / repo links) ---------- */
+.button-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 1.5rem 0;
+}
+
+.project-link.secondary {
+    background-color: var(--meridian-accent);
+}
+
+.project-link.secondary:hover {
+    background-color: var(--meridian-accent-dark);
+}
+
+.stat-value .stat-subvalue {
+    font-size: 0.7em;
+    font-weight: 500;
+    color: #888;
+}
+
+.view-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+}
+
+.view-table th,
+.view-table td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--meridian-border);
+}
+
+.view-table th {
+    color: #888;
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.view-table td code {
+    background-color: var(--meridian-surface);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.85em;
+}

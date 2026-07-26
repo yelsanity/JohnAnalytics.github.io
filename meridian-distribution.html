@@ -1,0 +1,187 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+    <title>Meridian Distribution Delivery Bottlenecks &amp; Risk</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Shared base styles -->
+    <link rel="stylesheet" href="assets/css/generic-page.css">
+    <!-- Page-specific additions (hero, pills, stat cards, code blocks) -->
+    <link rel="stylesheet" href="assets/css/meridian-page.css">
+</head>
+<body>
+
+    <div class="generic-wrapper">
+
+        <header class="generic-header">
+        </header>
+
+        <main class="generic-content">
+
+            <!-- Hero -->
+            <div class="meridian-hero">
+                <p class="eyebrow">Portfolio Project</p>
+                <h1>Meridian Distribution Delivery Bottlenecks &amp; Risk</h1>
+                <p class="subtitle">A fulfillment analytics pipeline built on Olist's Brazilian e-commerce dataset, reframed as a fictional logistics company. From raw CSVs to a validated SQL layer to an interactive Power BI dashboard.</p>
+                <div class="tag-row">
+                    <span class="tag-pill">Python</span>
+                    <span class="tag-pill">MySQL</span>
+                    <span class="tag-pill">Power BI</span>
+                    <span class="tag-pill">DAX</span>
+                </div>
+            </div>
+
+            <!-- Hero screenshot -->
+            <img src="images/meridian_dash/dashboard_sc.png" alt="Meridian Distribution dashboard overview" class="hero-image">
+
+            <!-- Key stats -->
+            <div class="stat-row">
+                <div class="stat-card">
+                    <p class="stat-label">Bottleneck stage</p>
+                    <p class="stat-value">Transit Time: 9.4 days</p>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-label">Highest-delay states</p>
+                    <p class="stat-value">5 states flagged</p>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-label">Freight Revenue at risk*</p>
+                    <p class="stat-value">$94.4K <span class="stat-subvalue">(4.44%)</span></p>
+                </div>
+            </div>
+
+            <h2>Project Overview</h2>
+            <p>Meridian Distribution is a fictional logistics company I created to frame this project the underlying data is Olist's public Brazilian e-commerce dataset (~112k order items). The goal was to build a genuine end-to-end distribution analytics pipeline: clean and validate raw data, create a proper data model, calculate business metrics in SQL, then bring it all into Power BI as an interactive dashboard.</p>
+            <p>The central question I wanted the data to answer:</p>
+            <ul>
+                <li>where in the delivery process do things actually slow down</li>
+                <li>what would that cost the business if penalties were tied to it?</li>
+            </ul>
+            <h2>Tools Used</h2>
+            <ul>
+                <li>Python(pandas) - data cleaning and validation</li>
+                <li>MySQL - data modeling, business logic, SQL views</li>
+                <li>Power BI - dashboard, DAX measures, data modeling</li>
+            </ul>
+
+            <h2>Data Source</h2>
+            <ul>
+                <li>Kaggle: Olist Brazilian E-Commerce Public Dataset</li>
+            </ul>
+
+            <h2>Objectives</h2>
+            <ul>
+                <li>Clean and validate ~112k order records</li>
+                <li>Model the data into fact and dimension tables</li>
+                <li>Identify where delivery delays actually originate</li>
+                <li>Quantify regional differences in delivery performance</li>
+                <li>Build an interactive, slicer-driven Power BI dashboard</li>
+            </ul>
+
+            <hr class="section-divider">
+
+            <h2>From Data Cleaning to Data Modeling</h2>
+            <p>The data cleaning and validation work and the fact/dimension modeling were the foundation for everything downstream that process is covered in detail in my <a href="pandas-cleaning.html">Data Cleaning and Validation Using Python Pandas</a> project. From there, I loaded the cleaned tables into MySQL and built <code>fact_orders_flat</code>, <code>fact_orders_flags</code>, and dimension tables for customers, products, sellers, and dates.</p>
+
+            <h2>Building the Metrics Layer in SQL</h2>
+            <p>Before creating the interactive dashboard on power BI, I validated every metric in SQL first; on-time delivery rate, delay rate, and a stage-by-stage lead time breakdown (approval → carrier pickup → transit). This mattered for two reasons: it caught real data issues early (8 "delivered" orders with missing timestamps, and a handful of orders marked delivered despite never being approved both flagged and excluded), and it gave me a known-correct answer to check my Power BI/DAX measures against later.</p>
+
+            <div class="code-block">SELECT
+    ROUND(AVG(TIMESTAMPDIFF(SECOND, purchase_ts, approved_ts)) / 86400, 2) AS stage_1_approval_days,
+    ROUND(AVG(TIMESTAMPDIFF(SECOND, approved_ts, carrier_delivered_dt)) / 86400, 2) AS stage_2_carrier_pickup_days,
+    ROUND(AVG(TIMESTAMPDIFF(SECOND, carrier_delivered_dt, customer_delivered_dt)) / 86400, 2) AS stage_3_transit_days
+FROM olist_db.fact_orders_flat
+WHERE order_status = "delivered"
+  AND purchase_ts IS NOT NULL
+  AND approved_ts IS NOT NULL
+  AND carrier_delivered_dt IS NOT NULL
+  AND customer_delivered_dt IS NOT NULL;</div>
+
+            <h2>Data Architecture SQL Views</h2>
+            <p>Rather than querying the raw fact table directly, I built a small set of purpose-built SQL views each one feeding a specific part of the dashboard, keeping the business logic centralized and testable before it ever reached Power BI.</p>
+
+            <table class="view-table">
+            <thead>
+            <tr>
+                <th>View</th>
+                <th>Purpose</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td><code>vw_delivery_bottleneck</code></td>
+                <td>Row-level delay flags and stage durations; feeds the bottleneck chart and delay-rate KPIs</td>
+            </tr>
+            <tr>
+                <td><code>vw_stage_lead_times</code></td>
+                <td>Unpivoted (long-format) stage durations, one row per order per stage; drives the average lead-time chart</td>
+            </tr>
+            <tr>
+                <td><code>vw_sla_penalty</code></td>
+                <td>Hypothetical tiered SLA penalty model applied to real delay and freight data</td>
+             </tr>
+            </tbody>
+            </table>
+
+            <h2>Key Findings:</h2>
+            <h2>Where the Delay Actually Happens</h2>
+            <p>The stage breakdown was one of the most useful finding in the whole project. Order approval takes an average of 0.4 days, and carrier pickup adds another 2.8. Transit the time between a carrier picking up the package and it reaching the customer averages <strong>9.4 days</strong>, bigger than the other two stages combined.</p>
+            <p>That rules out a common assumption: it's not slow internal processing or slow handoff to carriers causing late deliveries. The bottleneck is the shipping leg itself, which points toward carrier performance and distance-to-customer as the real levers for improvement, not internal operations.</p>
+
+            <div class="figure">
+                <img src="images/meridian_dash/leadtime.png" alt="Average lead time by fulfillment stage">
+                <p class="caption">Fig 1. Average lead time by stage transit is the dominant driver of total delivery time.</p>
+            </div>
+
+            <h2>Delay Is Concentrated On Some States</h2>
+            <p>Delay rate isn't evenly distributed across Brazil. Five states Alagoas, Maranhão, Sergipe, Piauí, and Ceará consistently rank as the highest-delay regions, each well above the national average. I mapped this using precise city/state-level coordinates (joined against a separate geo-reference dataset, since Power BI's built-in geocoding wasn't reliable for Brazilian city names) and built the ranking to update dynamically with the dashboard's date filters, rather than locking it to a fixed snapshot.</p>
+
+            <div class="figure">
+                <img src="images/meridian_dash/map.png" alt="Delay rate by state, Brazil map">
+                <p class="caption">Fig 2. Delay hotspots orange markers show the current top 5 worst-performing states.</p>
+            </div>
+
+            <h2>A Hypothetical Cost Model: What Would Delay Actually Cost?</h2>
+            <p>Olist's dataset includes freight cost but no penalty or SLA-refund data late deliveries don't affect cost in the real data. To explore what that impact <em>could</em> look like, I layered in a hypothetical, tiered SLA penalty model:</p>
+            <ul>
+                <li>0–2 days late: no penalty (grace period)</li>
+                <li>3–5 days late: 25% of freight refunded</li>
+                <li>6–10 days late: 50% of freight refunded</li>
+                <li>11+ days late: 100% of freight refunded</li>
+            </ul>
+            <p>Applied to the real delay data, this model estimates that <strong>4.44% of total freight revenue</strong> would be at risk under this hypothetical SLA averaging roughly <strong>$10.89 per delayed order</strong> specifically.</p>
+
+            <div class="callout">
+                Note: this cost model is an illustrative simulation built on top of real delay data it is not an actual Olist or Meridian Distribution policy. It's included to demonstrate how operational metrics can be translated into a financial framing.
+            </div>
+
+            <h2>The Dashboard</h2>
+            <p>The final Power BI dashboard combines all of the above into one interactive view: four headline KPI cards (on-time delivery, delay rate, average delay days, freight at risk), the stage-by-stage bottleneck chart, the regional delay map, an on-time delivery trend line, and a ranked table of the highest-delay states all filterable by a date-range slicer and a state slicer.</p>
+
+            <div class="figure">
+                <img src="images/meridian_dash/dashboard_sc.png" alt="Full dashboard view">
+                <p class="caption">Fig 3. Full dashboard KPI cards, bottleneck chart, Delay Hot Spot, OTD % Trend Line, and ranked table.</p>
+            </div>
+
+            <h2>Data Quality Notes</h2>
+            <ul>
+                <li>8 orders marked "delivered" had missing timestamps and were excluded from stage-level calculations</li>
+                <li>A small number of "delivered" orders had no approval timestamp flagged as a logical inconsistency, excluded rather than imputed</li>
+                <li>November–December 2016 was excluded from the trend analysis due to very low order volume (under 100 orders/month), which made percentage metrics statistically unreliable</li>
+                <li>City-level joins to geographic coordinates matched 99.2% of records; the remainder were left unplotted rather than guessed</li>
+            </ul>
+
+            <hr class="section-divider">
+
+            <h2>GitHub Repository</h2>
+            <div class="button-row">
+                <a href="https://github.com/yelsanity/data-validation-pipeline" class="project-link" target="_blank" rel="noopener">View Repository</a>
+            </div>
+
+            <a href="index.html" class="back-link">&larr; Back to Portfolio</a>
+
+        </main>
+    </div>
+
+</body>
+</html>

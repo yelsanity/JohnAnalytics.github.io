@@ -1,0 +1,68 @@
+/* ==========================================
+   PANDAS CLEANING PROJECT — ADDITIVE STYLES
+   Load AFTER generic-page.css.
+   ========================================== */
+
+.code-block {
+    background-color: #24292e;
+    color: #e6edf3;
+    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    padding: 1rem 1.25rem;
+    border-radius: 6px;
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+    white-space: pre;
+    text-align: left;
+}
+
+.result-box {
+    background-color: #f6f8f7;
+    border: 1px solid #e5e9e7;
+    border-left: 3px solid #2fae8b;
+    padding: 0.75rem 1rem;
+    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    font-size: 0.85rem;
+    border-radius: 4px;
+    margin-bottom: 1.5rem;
+    text-align: left;
+    color: #333;
+}
+
+.phase-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+}
+
+.phase-table th,
+.phase-table td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #e5e9e7;
+}
+
+.phase-table th {
+    color: #888;
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+.result-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 20px;
+    background-color: #f6f8f7;
+    border: 1px solid #e5e9e7;
+    border-left: 3px solid #2fae8b;
+    padding: 1rem 1.25rem;
+    border-radius: 4px;
+    margin-bottom: 1.5rem;
+    text-align: left;
+}
+.result-grid div { display: flex; justify-content: space-between; font-size: 0.85rem; }
+.result-grid span { color: #666; }
+.result-grid strong { color: #222; font-family: 'Consolas', monospace; }

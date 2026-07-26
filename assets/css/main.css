@@ -111,13 +111,13 @@ input, select, textarea {
 		-ms-transition: color 0.2s ease-in-out, border-color 0.2s ease-in-out;
 		transition: color 0.2s ease-in-out, border-color 0.2s ease-in-out;
 		border-bottom: dotted 1px;
-		color: #49bf9d;
+		color: #2f6f6b;
 		text-decoration: none;
 	}
 
 		a:hover {
 			border-bottom-color: transparent;
-			color: #49bf9d !important;
+			color: #2f6f6b !important;
 			text-decoration: none;
 		}
 
@@ -1841,7 +1841,7 @@ input, select, textarea {
 		input[type="email"]:focus,
 		select:focus,
 		textarea:focus {
-			border-color: #49bf9d;
+			border-color: #2f6f6b;
 		}
 
 	select {
@@ -1946,7 +1946,7 @@ input, select, textarea {
 
 		input[type="checkbox"]:focus + label:before,
 		input[type="radio"]:focus + label:before {
-			border-color: #49bf9d;
+			border-color: #2f6f6b;
 		}
 
 	input[type="checkbox"] + label:before {
@@ -2459,13 +2459,13 @@ input, select, textarea {
 		text-decoration: none;
 		white-space: nowrap;
 	}
-
+/* view prokject */
 		input[type="submit"]:hover,
 		input[type="reset"]:hover,
 		input[type="button"]:hover,
 		.button:hover {
-			border-color: #49bf9d;
-			color: #49bf9d !important;
+			border-color: #2f6f6b;
+			color: #2f6f6b !important;
 		}
 
 		input[type="submit"]:active,
@@ -2473,8 +2473,8 @@ input, select, textarea {
 		input[type="button"]:active,
 		.button:active {
 			background-color: rgba(73, 191, 157, 0.1);
-			border-color: #49bf9d;
-			color: #49bf9d !important;
+			border-color: #2f6f6b;
+			color: #2f6f6b !important;
 		}
 
 		input[type="submit"].icon,
@@ -2517,8 +2517,8 @@ input, select, textarea {
 		input[type="reset"].primary,
 		input[type="button"].primary,
 		.button.primary {
-			background-color: #49bf9d;
-			border-color: #49bf9d;
+			background-color: #2f6f6b;
+			border-color: #2f6f6b;
 			color: #ffffff !important;
 		}
 
@@ -2573,7 +2573,7 @@ input, select, textarea {
 		}
 
 /* Header */
-
+/* This is where i edit the side bar */
 	body.home-layout #header {
 		display: -moz-flex;
 		display: -webkit-flex;
@@ -2600,11 +2600,11 @@ input, select, textarea {
 		color: rgba(255, 255, 255, 0.5);
 		height: 100%;
 		left: 0;
-		padding: 8em 4em;
+		padding: 4em 2em ;  /* position of the photo and text */
 		position: fixed;
 		text-align: right;
 		top: 0;
-		width: 35%;
+		width: 22%;
 	}
 	body.generic-layout #header {
     	display: flex;
@@ -2716,13 +2716,13 @@ body.generic-layout .image.main img {
 				color: inherit;
 			}
 
-/* Main */
+/* Main (this is the man body contains the about me part */
 
 	#main {
-		margin-left: 35%;
-		max-width: 54em;
-		padding: 8em 4em 4em 4em;
-		width: calc(100% - 35%);
+		margin-left: 22%;
+		max-width: 70em;
+		padding: 7em 4em 4em 4em;
+		width: calc(100% - 22%);
 	}
 
 		#main > section {
@@ -3045,7 +3045,7 @@ body.generic-layout .image.main img {
 
 		/* Header */
 
-			#header {
+			body.home-layout #header  {
 				padding: 6em 3em 3em 3em;
 				width: 30%;
 			}
@@ -3103,7 +3103,7 @@ body.generic-layout .image.main img {
 
 			#main {
 				margin-left: 30%;
-				max-width: none;
+				max-width: 54em;
 				padding: 6em 3em 3em 3em;
 				width: calc(100% - 30%);
 			}
@@ -3128,12 +3128,12 @@ body.generic-layout .image.main img {
 
 		/* Header */
 
-			#header {
+			body.home-layout #header {
 				background-attachment: scroll;
 				background-position: top left, center center;
 				background-size: auto,		cover;
 				left: auto;
-				padding: 6em 4em;
+				padding: 2em 2em;
 				position: relative;
 				text-align: center;
 				top: auto;
@@ -3151,7 +3151,7 @@ body.generic-layout .image.main img {
 
 		/* Footer */
 
-			#footer {
+			body.home-layout #footer {
 				background-attachment: scroll;
 				background-color: #1f1815;
 				background-image: url("images/overlay.png"), url("../../images/bg.jpg");
@@ -3160,7 +3160,7 @@ body.generic-layout .image.main img {
 				background-size: auto,							cover;
 				bottom: auto;
 				left: auto;
-				padding: 4em 4em 6em 4em;
+				padding: 2em 1em 1em 1em;
 				position: relative;
 				text-align: center;
 				width: 100%;
@@ -3313,23 +3313,66 @@ body.generic-layout .image.main img {
     padding: 0.5em 1.25em;
     border: solid 2px #efefef;
     border-radius: 0.35em;
-    color: #787878;
+    color: #2f6f6b;
     text-decoration: none;
     border-bottom: solid 2px #efefef;
     transition: all 0.2s ease-in-out;
 }
 
 .portfolio-tabs .tab-link:hover {
-    border-color: #49bf9d;
-    color: #49bf9d !important;
+    border-color: #3d8a85;
+    color: #3d8a85 !important;
 }
 
 .portfolio-tabs .tab-link.active {
-    background-color: #49bf9d;
-    border-color: #49bf9d;
+    background-color: #245654;
+    border-color: #245654;
     color: #fff !important;
 }
 
 .work-item.hidden {
     display: none;
+}
+.work-item .image.fit {
+    height: 220px;
+    overflow: hidden;
+}
+
+.work-item .image.fit img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+	.button.view-port {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 2em 0;
+    gap: 0.75em;
+}
+.button.view-port {
+    padding: 0;
+}
+
+.button.view-port {
+    display: inline-block;
+    padding: 0.5em 1.25em;
+    border: solid 2px #efefef;
+    border-radius: 0.35em;
+    color: #2f6f6b;
+    text-decoration: none;
+    border-bottom: solid 2px #efefef;
+    transition: all 0.2s ease-in-out;
+}
+
+.button.view-port.tab-link:hover {
+    border-color: #3d8a85;
+    color: #3d8a85 !important;
+}
+
+.button.view-port.tab-link.active {
+    background-color: #245654;
+    border-color: #245654;
+    color: #fff !important;
 }

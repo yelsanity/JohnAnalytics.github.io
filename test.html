@@ -1,0 +1,120 @@
+<!DOCTYPE HTML>
+<!--
+	Strata by HTML5 UP
+	html5up.net | @ajlkn
+	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
+-->
+<html>
+	<head>
+		<title>John Oryel Rubi | Data Analyst Portfolio</title>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+		<meta name="description" content="John Oryel Rubi — Data Analyst specializing in Power BI, SQL, Tableau, and Power Query. Portfolio of data cleaning, dashboard, and analysis projects." />
+		<link rel="stylesheet" href="assets/css/main.css" />
+		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+	</head>
+	<body class="is-preload home-layout">
+			<header id="header">
+    			<div class="inner">
+        			<a href="#" class="image avatar"><img src="images/avatar2.jpg" alt=""/></a>
+        			<h1><strong>John Oryel Rubi</strong></h1>
+        
+        <!-- Job title and location -->
+        <p style="margin: 10px 0 5px 0; font-size: 0.95em; color: #ccc;">
+            <i class="fa-sharp fa-solid fa-chart-line"></i> Data Analyst 
+        </p>
+		 <p style="margin: 10px 0 5px 0; font-size: 0.95em; color: #ccc;">
+            <i class="fa-solid fa-location-dot"></i> Camarines Sur, Philippines
+        </p>
+
+        <!-- Skills summary -->
+        <p style="margin: 5px 0; font-size: 0.85em; color: #aaa;">
+            Power BI &nbsp;·&nbsp; SQL &nbsp;·&nbsp; Tableau &nbsp;·&nbsp; Power Query
+        </p>
+    </div>
+</header>
+			<div id="main">
+
+				<!-- One -->
+					<section id="one">
+						<header class="major">
+							<h2>About Me</h2>
+						</header>
+						<p>I'm a Data Analyst with a background in telecom operations where I managed and tracked large datasets across multiple project stages and regions. That experience taught me how messy real world data can get and how much clarity the right analysis can bring.</p>
+						<p>I sharpened my analytics skills at Objective Labs where I worked with data in a more formal analytical capacity, deepening my understanding of how data can drive real decisions.</p>
+						<p>What drives me is building dashboards that are both visually pleasing and genuinely useful. I believe a great dashboard should look good enough to draw you in and be insightful enough to keep you there. Not just something pretty to look at, but a tool that helps you understand what's happening in your data and what to do about it.</p>
+	
+					</section>
+
+				<!-- Two -->
+					<section id="two">
+						<h2>Portfolio Projects</h2>
+						<ul class="portfolio-tabs">
+    						<li><a href="#" class="tab-link active" data-filter="all">All</a></li>
+    						<li><a href="#" class="tab-link" data-filter="cleaning">Data Cleaning & Validation</a></li>
+    						<li><a href="#" class="tab-link" data-filter="dashboards">Dashboards</a></li>
+    						<li><a href="#" class="tab-link" data-filter="eda">EDA & Analysis</a></li>
+							</ul>						
+						<div class="row">
+							<article class="col-6 col-12-xsmall work-item" data-category="cleaning">
+								<!-- Image — clickable-->
+    							<a href="sql-cleaning.html" class="image fit" rel="nofollow">
+        						<img src="images/thumbs/SQL_cleaning.png" alt="Data Cleaning Using SQL" />
+    							</a>
+								<!-- Title as clickable link -->
+    							<h3>Data Cleaning Using SQL</h3>
+    							<p>In this project, I showcased how to clean and validate data using SQL techniques.</p>
+								 <!-- Optional button -->
+								<a href="sql-cleaning.html" class="button small">View Project</a>
+							</article>
+						</div>
+					</section>
+
+
+			</div>
+
+		<!-- Footer -->
+			<footer id="footer">
+				<div class="inner">
+					<ul class="icons">
+						<li><a href="https://x.com/Kurohgi" class="icon brands fa-twitter"><span class="label">Twitter</span></a></li>
+						<li><a href="https://github.com/yelsanity" class="icon brands fa-github"><span class="label">Github</span></a></li>
+						<li><a href="https://www.linkedin.com/in/yelrubi/" class="icon brands fa-linkedin"><span class="label">Linkedin</span></a></li>
+						<li><a href="mailto:yelrubi21@gmail.com" class="icon solid fa-envelope"><span class="label">Email</span></a></li>
+					</ul>
+				</div>
+			</footer>
+
+		<!-- Scripts -->
+			<script src="assets/js/jquery.min.js"></script>
+			<script src="assets/js/jquery.poptrox.min.js"></script>
+			<script src="assets/js/browser.min.js"></script>
+			<script src="assets/js/breakpoints.min.js"></script>
+			<script src="assets/js/util.js"></script>
+			<script src="assets/js/main.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var tabs = document.querySelectorAll('.tab-link');
+    var items = document.querySelectorAll('.work-item');
+
+    tabs.forEach(function(tab) {
+        tab.addEventListener('click', function(e) {
+            e.preventDefault();
+            tabs.forEach(function(t) { t.classList.remove('active'); });
+            this.classList.add('active');
+
+            var filter = this.getAttribute('data-filter');
+
+            items.forEach(function(item) {
+                if (filter === 'all' || item.getAttribute('data-category') === filter) {
+                    item.classList.remove('hidden');
+                } else {
+                    item.classList.add('hidden');
+                }
+            });
+        });
+    });
+});
+</script>
+	</body >
+</html>
