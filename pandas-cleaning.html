@@ -17,6 +17,13 @@
         <main class="generic-content">
             <h1>Data Cleaning and Validation Using Python Pandas</h1>
 
+            <div class="tab-nav">
+                <button class="tab-btn active" data-tab="orders">Orders Validation</button>
+                <button class="tab-btn" data-tab="customers">Customer Location Validation</button>
+            </div>
+
+            <div class="tab-panel" id="tab-orders">
+
             <h2>Project Overview</h2>
             <p>This project covers the data cleaning and validation stage of the Meridian Distribution pipeline the step that happens before any SQL modeling or Power BI work begins. Using Olist's public Brazilian e-commerce dataset, I built a repeatable validation framework in pandas that checks structure, duplicates, data types, categorical values, and date logic, then flags anything suspicious instead of silently dropping or guessing at it.</p>
             <p>I started by exploring the orders table cell-by-cell in a notebook to understand what was actually wrong with it, then folded everything I learned into a single reusable function that validates, cleans, and produces an auditable report every time it runs.</p>
@@ -268,6 +275,145 @@ Rows to be backfilled: 14
                 <li>Generated a timestamped, auditable text report on every run</li>
             </ul>
 
+            </div>
+            <!-- Customer Tab -->
+
+            <div class="tab-panel" id="tab-customers" style="display:none;">
+
+            <h2>Project Overview</h2>
+            <p>This project validates the geographic integrity of Meridian Distribution's customer records — confirming that each customer's zip code, city, and state actually agree with each other against Brazil's official CEP (postal code) reference ranges. This work sits underneath the regional delay map on the Meridian dashboard: if a customer's location data is wrong, any state- or city-level analysis built on top of it is wrong too.</p>
+            <p>Rather than a single pass/fail check, I built a multi-stage pipeline: validate first, auto-heal what can be confidently repaired, triage what's left by how often it recurs, and manually correct only the handful of cases worth the effort.</p>
+
+            <h2>Tools Used</h2>
+            <ul>
+                <li>Python</li>
+                <li>Pandas</li>
+                <li>Unicode/regex normalization</li>
+                <li>Jupyter Notebook</li>
+            </ul>
+
+            <h2>Data Source</h2>
+            <ul>
+                <li>Kaggle: Olist Brazilian E-Commerce Public Dataset (customers table)</li>
+                <li>Brazil's official CEP zip-range reference dataset</li>
+            </ul>
+
+            <h2>Objectives</h2>
+            <ul>
+                <li>Clean and standardize both the customer table and the official zip-range reference table</li>
+                <li>Verify that each customer's zip code actually falls within their stated city's known range</li>
+                <li>Auto-repair mismatches wherever the data allows a confident fix, without guessing</li>
+                <li>Separate recurring, systemic problems from one-off noise</li>
+                <li>Manually resolve only the handful of cases that are actually worth the effort</li>
+            </ul>
+
+            <h2>Cleaning Both Sides First</h2>
+            <p>Before any matching could happen, both tables needed the same cleanup: dropping irrelevant columns, renaming the rest to something readable, and stripping accents/unicode from city and state names so <code>"São Paulo"</code> and <code>"sao paulo"</code> wouldn't be treated as different places. Brazilian zip codes (CEP) are a fixed 5-digit format, so I also zero-padded any prefix that had lost a leading digit during import.</p>
+
+            <div class="code-block">def remove_accents(text):
+    if pd.isna(text):
+        return text
+    return "".join(
+        c for c in unicodedata.normalize('NFD', text)
+        if unicodedata.category(c) != 'Mn'
+    )
+
+geo_ref['ref_city'] = (
+    geo_ref['ref_city'].str.strip().str.lower()
+    .apply(remove_accents).str.replace("'", '', regex=False)
+)</div>
+
+            <div class="result-box">geo_ref rows: 6,614<br>
+Duplicate rows found: 922<br>
+After dedup: 6,153<br>
+<br>
+Zip prefixes needing padding — geo_ref: 44<br>
+Zip prefixes needing padding — customers: 23,995</div>
+
+            <h2>The First Validation Pass</h2>
+            <p>With both tables clean, I joined each customer to the reference table on city and state, then checked whether their zip code actually fell inside that city's known range:</p>
+
+            <div class="code-block">exploded_df['is_valid_range'] = (
+    (cust_zip_safe >= ref_i_safe) &
+    (cust_zip_safe <= ref_f_safe) &
+    (exploded_df['ref_city'].notna())
+)</div>
+
+            <div class="result-box">Valid geometric matches: <strong>98,006</strong><br>
+Mismatched or out-of-range rows: <strong>1,435</strong></div>
+
+            <p>1,435 rows out of 99,441 didn't check out — either the city name didn't match anything in the reference table, or the zip code fell outside that city's actual range. Rather than drop or guess at these, I built a repair step.</p>
+
+            <h2>Auto-Healing: Two Independent Fixes</h2>
+            <p>A mismatch can happen for two different reasons, and each has its own fix. If the zip code is actually correct but the city name is wrong or missing, the zip itself tells you the real city. If the city name is valid but the zip is wrong, the city's own reference range gives you a trustworthy zip to fall back on. I ran both checks independently against the 1,435 mismatched rows:</p>
+
+            <div class="code-block">if row_id in true_geo_map:
+    # zip code was correct — trust it, fix the city/state
+    row['cust_city'] = true_geo_map[row_id]['ref_city']
+    row['cust_state'] = true_geo_map[row_id]['UF']
+elif (city, state) in city_to_zip_map:
+    # city name was valid — trust it, fix the zip
+    row['cust_zip_code_prefix'] = city_to_zip_map[(city, state)]
+else:
+    # neither side could be confidently resolved
+    still_broken_count += 1</div>
+
+            <div class="result-grid">
+                <div><span>Initial mismatched rows</span><strong>1,435</strong></div>
+                <div><span>Fixed by trusting the zip</span><strong>306</strong></div>
+                <div><span>Fixed by trusting the city</span><strong>660</strong></div>
+                <div><span>Still unresolved</span><strong>469</strong></div>
+                <div><span>Automated recovery rate</span><strong>67.32%</strong></div>
+            </div>
+
+            <p>Two-thirds of the problem rows were resolved automatically, using only information already present in the data — no imputation, no guessing, just cross-checking one column against another.</p>
+
+            <h2>Triage: What's Actually Worth Fixing?</h2>
+            <p>469 rows remained unresolved, spread across 265 distinct zip/city/state combinations. Chasing all 265 individually isn't a good use of time — most of them are one-off data entry quirks. So I grouped the remaining problems by how often each exact combination recurred:</p>
+
+            <div class="code-block">table = still_broken_df[['cust_zip_code_prefix','cust_city','cust_state']].value_counts()
+high_frequency_problems = table[table > 10]
+single_count_noise = table[table == 1]</div>
+
+            <div class="result-box">Distinct problem combinations: 265<br>
+Recurring (&gt;10 occurrences): <strong>3</strong><br>
+Single-occurrence noise: 181</div>
+
+            <p>Only 3 combinations recurred more than 10 times — <code>bonfim paulista</code> (18 rows), <code>barra de sao joao</code> (13 rows), and <code>goitacazes</code> (11 rows). These looked like customers using an informal or outdated town name that simply isn't in the official CEP dataset — a real, recurring pattern worth fixing by hand. The other 181 were one-off, safe to leave as documented residual noise rather than chase individually.</p>
+
+            <h2>Manual Correction, Narrowly Applied</h2>
+            <p>For just those 3 recurring cities, I mapped the informal name to its correct official equivalent and applied the fix directly:</p>
+
+            <div class="code-block">zip_corrections = {
+    ('14110', 'bonfim paulista', 'sp'): 'ribeirao preto',
+    ('28880', 'barra de sao joao', 'rj'): 'casimiro de abreu',
+    ('28110', 'goitacazes', 'rj'): 'campos dos goytacazes',
+}</div>
+
+            <h2>Final Audit</h2>
+            <p>With the auto-healed and manually corrected data in place, I re-ran the same geometric validation from the start — this time grouping by customer ID first, to properly collapse the exploded join and avoid counting the same customer more than once.</p>
+
+            <div class="result-box">Total rows evaluated: 99,441<br>
+Successfully verified: <strong>99,014</strong><br>
+Remaining mismatches: 427<br>
+<strong>Final data integrity: 99.57%</strong></div>
+
+            <p>The 427 remaining mismatches are the accepted residual — mostly the single-occurrence noise identified during triage, where a one-off correction wouldn't be worth the effort relative to what it would improve. Every one of them is still fully traceable and filterable, not silently dropped.</p>
+
+            <h2>Summary</h2>
+            <p>In this project, I validated and repaired the geographic integrity of Meridian Distribution's customer location data:</p>
+            <ul>
+                <li>Cleaned and normalized both the customer table and Brazil's official CEP zip-range reference table (unicode, casing, zip-padding)</li>
+                <li>Ran an initial geometric validation, finding 1,435 of 99,441 customer records with a city/zip mismatch</li>
+                <li>Built an auto-healing step with two independent repair strategies, automatically resolving 67.32% of the mismatches</li>
+                <li>Triaged the remaining problems by recurrence, separating 3 systemic issues from 181 one-off cases</li>
+                <li>Manually corrected the 3 recurring problem cities, resolved down to their correct official names</li>
+                <li>Re-audited the full dataset, reaching 99.57% final geographic data integrity</li>
+            </ul>
+
+            </div>
+            <!-- end tab-customers -->
+
             <h2>GitHub Repository</h2>
             <p>
                 <a href="https://github.com/yelsanity/data-validation-pipeline" class="project-link">
@@ -280,6 +426,26 @@ Rows to be backfilled: 14
         </main>
 
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var tabBtns = document.querySelectorAll('.tab-btn');
+            var panels = document.querySelectorAll('.tab-panel');
+
+            tabBtns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var target = this.getAttribute('data-tab');
+
+                    tabBtns.forEach(function (b) { b.classList.remove('active'); });
+                    this.classList.add('active');
+
+                    panels.forEach(function (p) {
+                        p.style.display = (p.id === 'tab-' + target) ? 'block' : 'none';
+                    });
+                });
+            });
+        });
+    </script>
 
 </body>
 </html>

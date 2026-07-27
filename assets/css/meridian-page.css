@@ -204,3 +204,28 @@
     border-radius: 4px;
     font-size: 0.85em;
 }
+/* ---------- Executive Summary ---------- */
+.exec-summary {
+    background-color: var(--meridian-surface);
+    border: 1px solid var(--meridian-border);
+    border-left: 4px solid var(--meridian-accent);
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 2rem;
+    text-align: left;
+}
+
+.exec-summary .exec-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--meridian-accent-dark);
+    margin-bottom: 6px;
+}
+
+.exec-summary p:last-child {
+    margin-bottom: 0;
+    font-size: 0.95rem;
+    color: #333;
+}

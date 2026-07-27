@@ -1,0 +1,451 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+    <title>Data Cleaning and Validation Using Python Pandas</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="assets/css/generic-page.css">
+    <link rel="stylesheet" href="assets/css/pandas-page.css">
+</head>
+<body>
+
+    <div class="generic-wrapper">
+
+        <header class="generic-header">
+        </header>
+
+        <main class="generic-content">
+            <h1>Data Cleaning and Validation Using Python Pandas</h1>
+
+            <div class="tab-nav">
+                <button class="tab-btn active" data-tab="orders">Orders Validation</button>
+                <button class="tab-btn" data-tab="customers">Customer Location Validation</button>
+            </div>
+
+            <div class="tab-panel" id="tab-orders">
+
+            <h2>Project Overview</h2>
+            <p>This project covers the data cleaning and validation stage of the Meridian Distribution pipeline the step that happens before any SQL modeling or Power BI work begins. Using Olist's public Brazilian e-commerce dataset, I built a repeatable validation framework in pandas that checks structure, duplicates, data types, categorical values, and date logic, then flags anything suspicious instead of silently dropping or guessing at it.</p>
+            <p>I started by exploring the orders table cell-by-cell in a notebook to understand what was actually wrong with it, then folded everything I learned into a single reusable function that validates, cleans, and produces an auditable report every time it runs.</p>
+
+            <h2>Tools Used</h2>
+            <ul>
+                <li>Python </li>
+                <li>Pandas</li>
+                <li>NumPy</li>
+                <li>Jupyter Notebook</li>
+            </ul>
+
+            <h2>Data Source</h2>
+            <ul>
+                <li>Kaggle: Olist Brazilian E-Commerce Public Dataset</li>
+            </ul>
+
+            <h2>Objectives</h2>
+            <ul>
+                <li>Confirm the dataset's structure matches what's expected before any transformation</li>
+                <li>Catch duplicates and key-uniqueness issues</li>
+                <li>Standardize data types and column names</li>
+                <li>Normalize categorical values (casing, whitespace, unexpected categories)</li>
+                <li>Validate date logic across the order lifecycle not just for nulls, but for impossible sequences</li>
+                <li>Flag problems rather than silently deleting or imputing them</li>
+            </ul>
+
+    <h2>Starting in the Notebook</h2>
+            <p>Before building anything reusable, lets setup the libraries and the dataset we are going to use.</p>
+            <div class="code-block"> 
+import pandas as pd
+import numpy as np
+orders = pd.read_csv('../csv-files/olist_orders_dataset.csv')
+            </div>
+            <p>After we succesfuly set those up I worked through the orders table interactively to understand what I was actually dealing with The first checks were structural confirming every expected column was present, checking for full-row duplicates, and confirming <code>order_id</code> was actually unique.</p>
+
+            <div class="code-block">expected_columns = [
+                'order_id', 'customer_id', 'order_status',
+                'order_purchase_timestamp', 'order_approved_at',
+                'order_delivered_carrier_date', 'order_delivered_customer_date',
+                'order_estimated_delivery_date'
+                ]
+
+                missing = [c for c in expected_columns if c not in orders.columns]
+                extra = [c for c in orders.columns if c not in expected_columns]</div>
+            <div class="result-box"> 
+            Missing columns: []
+            <br>Unexpected extra columns: []
+            </div>
+            <p>checking full row duplicates and confirming every order id uniqueness</p>
+
+            <div class="code-block">
+full_dupes = orders.duplicated()
+dupe_ids = orders['order_id'].duplicated()
+print("Full-row duplicates found:", full_dupes.sum())
+print("Duplicate order_id count:", dupe_ids.sum())
+            </div>
+            <div class="result-box"> 
+            Full-row duplicates found: 0
+            <br>Duplicate order_id count: 0
+            </div>
+            <p>From there I moved into data types every date column had been read in as plain text, which meant no datetime calculation was possible yet. I converted each one with <code>pd.to_datetime()</code> and renamed the longer original column names to something shorter and easier to work with throughout the rest of the pipeline (<code>order_purchase_timestamp</code> → <code>purchase_ts</code>, and so on).</p>
+
+            <div class="code-block">
+# first we create a varriable that contains every column that needs data type change
+date_cols = ['order_purchase_timestamp', 'order_approved_at', 
+             'order_delivered_carrier_date', 'order_delivered_customer_date', 
+             'order_estimated_delivery_date']
+
+for col in date_cols:
+    orders[col] = pd.to_datetime(orders[col], errors='coerce')
+            </div>
+            <div class="code-block">
+# renamed somme of the columns, because some of them are too long we renamed them
+# with column names that still represent them properly for readablity 
+orders = orders.rename(columns={
+    'order_purchase_timestamp': 'purchase_ts',
+    'order_approved_at': 'approved_ts',
+    'order_delivered_carrier_date': 'carrier_delivered_dt',
+    'order_delivered_customer_date': 'customer_delivered_dt',
+    'order_estimated_delivery_date': 'est_delivery_dt',
+})
+            </div>
+            <p>then for the last part was to check the known order statuses so we can identify if there are any unexpected value that pops up, but before that we have minor correction for the spelling of the status "canceled" to "cancelled" then we will proceed to checking the order statuses</p>
+            <div class="code-block">
+orders['order_status'] = orders['order_status'].replace('canceled', 'cancelled')
+            </div>
+            <div class="code-block">
+known_statuses = ['delivered', 'shipped', 'cancelled', 'unavailable',
+                  'invoiced', 'processing', 'created', 'approved']
+
+current_values = orders['order_status'].unique()
+unexpected = [v for v in current_values if v not in known_statuses]
+print("Unexpected status values:", unexpected) 
+            </div>
+           <div class="result-box"> Unexpected status values: [] (meaning there al the statuses follows the expected category)</div>
+        <h2>Datetime NaT</h2>
+            <p>Before we dive deeper into the sequences and more information about Datetime lets check the NaT count for each columns</p>
+        <div class="code-block">
+    for col in ['purchase_ts', 'approved_ts', 
+        'carrier_delivered_dt', 'customer_delivered_dt', 
+        'est_delivery_dt']:
+    print(col, "- NaT count:", orders[col].isnull().sum())
+        </div>
+        <div class="result-box"> 
+                purchase_ts - NaT count: 0
+            <br>approved_ts - NaT count: 160
+            <br>carrier_delivered_dt - NaT count: 1783
+            <br>customer_delivered_dt - NaT count: 2965
+            <br>est_delivery_dt - NaT count: 0
+        </div>
+        <p>We found 160 <code>NaT</code> values in <code>approved_ts</code>, and only 14 of those belong to orders with a status of <code>delivered</code> a small enough number that filling them in won't meaningfully skew any downstream analysis. Since a delivered order must have been approved at some point, we backfill these 14 rows using each order's own <code>purchase_ts</code> as the closest defensible stand-in for the missing approval time.</p>
+        <div class="code-block">
+mask = (
+    (orders['order_status'] == 'delivered') &
+    (orders['approved_ts'].isnull()) 
+)
+
+print("Rows to be backfilled:", mask.sum())
+orders.loc[mask, 'approved_ts'] = orders.loc[mask, 'purchase_ts']
+        </div>
+        <div class="result-box"> 
+Rows to be backfilled: 14
+        </div>
+        
+        <h2>Where It Got Interesting: Does This Row Even Make Sense?</h2>
+            <p>Checking for nulls in date columns is the easy part. The harder, more useful question is: <em>given this order's status, is this row's date pattern actually plausible?</em> A <code>shipped</code> order should have a carrier date but no customer date yet that's normal, not a bug. A <code>delivered</code> order missing a carrier date, on the other hand, is a real problem. Treating every missing date the same way would either bury genuine errors in noise or flag perfectly healthy rows as broken.</p>
+            <p>So instead of one blanket check, I defined what a "healthy" row looks like for each status, and used <code>np.select()</code> to classify every row against those expectations:</p>
+ 
+            <div class="code-block">conditions = [
+            # delivered — needs all 5 dates
+            (orders['order_status'] == 'delivered') &
+            orders['purchase_ts'].notnull() & orders['approved_ts'].notnull() &
+            orders['carrier_delivered_dt'].notnull() &
+            orders['customer_delivered_dt'].notnull() &
+            orders['est_delivery_dt'].notnull(),
+ 
+            # cancelled — purchase date only, never delivered
+            (orders['order_status'] == 'cancelled') &
+            orders['purchase_ts'].notnull() &
+            orders['customer_delivered_dt'].isnull(),
+ 
+            # ...similar expected-pattern conditions for invoiced,
+            # shipped, unavailable, processing, created, approved...
+ 
+            # delivered, but missing a date it should have
+            (orders['order_status'] == 'delivered') &
+            orders['carrier_delivered_dt'].notnull() &
+            orders['customer_delivered_dt'].isnull(),
+            ]
+ 
+            choices = [
+            'good', 'good',
+            # ...
+            'delivered no delivery_dt',
+            ]
+ 
+            orders['status_check'] = np.select(conditions, choices, default='bad')</div>
+ 
+            <div class="result-box"> 
+            good - <strong>99,426</strong>
+            <br>delivered no customer_delivery_dt - <strong>7</strong>
+            <br>delivered then cancelled - <strong>6</strong>
+            <br>delivered no carrier and customer delivered_dt - <strong>1</strong> </div>
+ 
+            <p>The <strong>"delivered then cancelled"</strong> label was the one I didn't expect: 6 orders had every single timestamp filled in a complete, healthy record but were labeled <code>cancelled</code> in the status column. Whatever happened operationally, the data itself tells two different stories maybe instead of it being labeled as a return order it was labeled cancelled or delivered but labeled as cancelled but lets leave it at that and just flag it.So that's exactly the kind of contradiction a single null-check would never surface.</p>
+        <h2>Sequence Violations</h2>
+            <p>With rows now classified by whether their date pattern made sense for their status, I could check for actual chronological violations approval before purchase, carrier pickup before approval, customer delivery before carrier handoff <em>within the "good" subset only</em>. Checking sequence on rows that were already missing expected dates would just produce meaningless comparisons against <code>NaT</code>.</p>
+ 
+            <div class="code-block">order_dt_check = orders[orders['status_check'] == "good"]
+ 
+            bad_approval = order_dt_check[
+                order_dt_check['approved_ts'] < order_dt_check['purchase_ts']
+                ]
+            bad_carrier = order_dt_check[
+                order_dt_check['carrier_delivered_dt'] < order_dt_check['approved_ts']
+                ]
+            bad_customer_delivery = order_dt_check[
+                order_dt_check['customer_delivered_dt'] < order_dt_check['carrier_delivered_dt']
+                ]</div>
+ 
+            <div class="result-box">Approved before purchase: 0
+            Delivered to carrier before approval: 1,359
+            Delivered to customer before carrier handoff: 23</div>
+ 
+            <p>No orders were approved before they were purchased a good sign the purchase/approval relationship is reliable. But 1,359 orders show a carrier pickup timestamp earlier than the approval timestamp, and 23 show the customer receiving the order before the carrier's own handoff timestamp. Since there's no way to know the true correct timestamp for these and no other column to cross-reference against I labeled rather than corrected them, using the same <code>np.select</code> pattern:</p>
+ 
+            <div class="code-block">conditions = [
+            orders['carrier_delivered_dt'] < orders['approved_ts'],
+            orders['customer_delivered_dt'] < orders['carrier_delivered_dt'],
+            ]
+            choices = [
+            'approved_carrier_mismatch',
+            'customer_before_carrier_mismatch',
+            ]
+            orders['sequence_flag'] = np.select(conditions, choices, default='ok')</div>
+ 
+            <p>This keeps every row intact and fully explainable anyone reviewing the dataset later can filter directly on <code>sequence_flag</code> to see exactly which rows have a chronology problem and why, rather than wondering why the row count changed or where a "corrected" value actually came from.</p>
+            <h2>Turning It Into a Reusable Function</h2>
+            <p>Once I understood what needed checking, I rebuilt the whole process as a single function <code>validate_and_clean_orders()</code> organized into clearly numbered phases, each one appending its findings to a report rather than just printing to the notebook and disappearing. The function returns the cleaned DataFrame <em>and</em> writes a timestamped `.txt` report to disk, so every run is auditable after the fact.</p>
+
+            <table class="phase-table">
+                <thead>
+                    <tr>
+                        <th>Phase</th>
+                        <th>What it checks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>1 - Structural check</td><td>Row/column counts, missing or unexpected columns</td></tr>
+                    <tr><td>2 - Duplicates</td><td>Full-row duplicates (dropped) and duplicate keys (flagged, kept)</td></tr>
+                    <tr><td>3 - Key uniqueness</td><td>Confirms <code>order_id</code> is a valid unique key</td></tr>
+                    <tr><td>4 - Type conversion</td><td>Converts date columns, renames them to shorter working names</td></tr>
+                    <tr><td>5 - Categorical columns</td><td>Casing/whitespace normalization, unexpected status values</td></tr>
+                    <tr><td>6 - Date validation</td><td>Nulls, future-date checks, and cross-column sequence logic</td></tr>
+                    <tr><td>7 - Text &amp; ID integrity</td><td>ID length consistency, non-ASCII characters, PII exposure check</td></tr>
+                    <tr><td>8 - Summary</td><td>Rows in/out, total flagged rows, list of flag columns created</td></tr>
+                </tbody>
+            </table>
+
+            <h2>What the Validation Actually Found</h2>
+            <p>Running the function against the real orders dataset (99,441 rows) surfaced a handful of concrete issues:</p>
+
+            <div class="result-grid">
+                <div><span>approved_ts null count</span><strong>160</strong></div>
+                <div><span>Carrier before approval (all)</span><strong>1,359</strong></div>
+                <div><span>Customer delivered before carrier</span><strong>23</strong></div>
+                <div><span>Delivered, missing customer date</span><strong>8</strong></div>
+                <div><span>Total rows flagged</span><strong>1,390</strong></div>
+            </div>
+
+            <p>No full-row duplicates and no duplicate <code>order_id</code> values turned up the row-uniqueness side of the dataset was clean. The real issues were all in the date logic, and they weren't rare: over 1,300 orders showed a carrier-pickup timestamp earlier than the approval timestamp. Most of these gaps were small (likely timestamp logging quirks).</p>
+
+            <p>The <strong>8 orders marked "delivered" with no customer delivery date</strong> turned out to matter beyond this notebook this is the same set of records I later had to explicitly exclude in every SQL view built for the Meridian Distribution dashboard, since any stage-duration calculation involving a missing timestamp would be meaningless. Catching it here, early, meant it wasn't a mystery to debug later.</p>
+
+            <h2>Flag, Don't Delete</h2>
+            <p>The function keeps every row and adds a <code>flag_*</code> column for each type of problem, rather than deleting or silently correcting rows behind the scenes. This was a deliberate choice dropping rows destroys information about what was actually wrong with the data, and makes it much harder to explain later why the row count changed. With flags, the row is still there, still usable if needed, and the specific issue is fully documented and filterable.</p>
+
+            <h2>Summary</h2>
+            <p>In this project, I built a validation and cleaning pipeline for Olist's orders dataset using Python and pandas:</p>
+            <ul>
+                <li>Explored the raw orders table interactively to identify real data quality issues before building anything reusable</li>
+                <li>Converted date columns from text to proper datetime types and renamed their columns for clarity</li>
+                <li>Normalized categorical values (casing, whitespace) and checked for unexpected status values</li>
+                <li>Validated cross-column date logic not just nulls, but impossible sequences like carrier delivery preceding approval</li>
+                <li>Backfilled a small number of missing approval timestamps using purchase timestamps, only where the order status made the correct value unambiguous</li>
+                <li>Built a single reusable <code>validate_and_clean_orders()</code> function organized into 8 numbered phases</li>
+                <li>Flagged data quality issues with dedicated <code>*_flag</code> columns instead of silently dropping or imputing rows</li>
+                <li>Generated a timestamped, auditable text report on every run</li>
+            </ul>
+
+            </div>
+            <!-- Customer Tab -->
+
+            <div class="tab-panel" id="tab-customers" style="display:none;">
+
+            <h2>Project Overview</h2>
+            <p>This project validates the geographic integrity of Meridian Distribution's customer records — confirming that each customer's zip code, city, and state actually agree with each other against Brazil's official CEP (postal code) reference ranges. This work sits underneath the regional delay map on the Meridian dashboard: if a customer's location data is wrong, any state- or city-level analysis built on top of it is wrong too.</p>
+            <p>Rather than a single pass/fail check, I built a multi-stage pipeline: validate first, auto-heal what can be confidently repaired, triage what's left by how often it recurs, and manually correct only the handful of cases worth the effort.</p>
+
+            <h2>Tools Used</h2>
+            <ul>
+                <li>Python</li>
+                <li>Pandas</li>
+                <li>Unicode/regex normalization</li>
+                <li>Jupyter Notebook</li>
+            </ul>
+
+            <h2>Data Source</h2>
+            <ul>
+                <li>Kaggle: Olist Brazilian E-Commerce Public Dataset (customers table)</li>
+                <li>Brazil's official CEP zip-range reference dataset</li>
+            </ul>
+
+            <h2>Objectives</h2>
+            <ul>
+                <li>Clean and standardize both the customer table and the official zip-range reference table</li>
+                <li>Verify that each customer's zip code actually falls within their stated city's known range</li>
+                <li>Auto-repair mismatches wherever the data allows a confident fix, without guessing</li>
+                <li>Separate recurring, systemic problems from one-off noise</li>
+                <li>Manually resolve only the handful of cases that are actually worth the effort</li>
+            </ul>
+
+            <h2>Cleaning Both Sides First</h2>
+            <p>Before any matching could happen, both tables needed the same cleanup: dropping irrelevant columns, renaming the rest to something readable, and stripping accents/unicode from city and state names so <code>"São Paulo"</code> and <code>"sao paulo"</code> wouldn't be treated as different places. Brazilian zip codes (CEP) are a fixed 5-digit format, so I also zero-padded any prefix that had lost a leading digit during import.</p>
+
+            <div class="code-block">def remove_accents(text):
+    if pd.isna(text):
+        return text
+    return "".join(
+        c for c in unicodedata.normalize('NFD', text)
+        if unicodedata.category(c) != 'Mn'
+    )
+
+geo_ref['ref_city'] = (
+    geo_ref['ref_city'].str.strip().str.lower()
+    .apply(remove_accents).str.replace("'", '', regex=False)
+)</div>
+
+            <div class="result-box">geo_ref rows: 6,614<br>
+Duplicate rows found: 922<br>
+After dedup: 6,153<br>
+<br>
+Zip prefixes needing padding — geo_ref: 44<br>
+Zip prefixes needing padding — customers: 23,995</div>
+
+            <h2>The First Validation Pass</h2>
+            <p>With both tables clean, I joined each customer to the reference table on city and state, then checked whether their zip code actually fell inside that city's known range:</p>
+
+            <div class="code-block">exploded_df['is_valid_range'] = (
+    (cust_zip_safe >= ref_i_safe) &
+    (cust_zip_safe <= ref_f_safe) &
+    (exploded_df['ref_city'].notna())
+)</div>
+
+            <div class="result-box">Valid geometric matches: <strong>98,006</strong><br>
+Mismatched or out-of-range rows: <strong>1,435</strong></div>
+
+            <p>1,435 rows out of 99,441 didn't check out — either the city name didn't match anything in the reference table, or the zip code fell outside that city's actual range. Rather than drop or guess at these, I built a repair step.</p>
+
+            <h2>Auto-Healing: Two Independent Fixes</h2>
+            <p>A mismatch can happen for two different reasons, and each has its own fix. If the zip code is actually correct but the city name is wrong or missing, the zip itself tells you the real city. If the city name is valid but the zip is wrong, the city's own reference range gives you a trustworthy zip to fall back on. I ran both checks independently against the 1,435 mismatched rows:</p>
+
+            <div class="code-block">if row_id in true_geo_map:
+    # zip code was correct — trust it, fix the city/state
+    row['cust_city'] = true_geo_map[row_id]['ref_city']
+    row['cust_state'] = true_geo_map[row_id]['UF']
+elif (city, state) in city_to_zip_map:
+    # city name was valid — trust it, fix the zip
+    row['cust_zip_code_prefix'] = city_to_zip_map[(city, state)]
+else:
+    # neither side could be confidently resolved
+    still_broken_count += 1</div>
+
+            <div class="result-grid">
+                <div><span>Initial mismatched rows</span><strong>1,435</strong></div>
+                <div><span>Fixed by trusting the zip</span><strong>306</strong></div>
+                <div><span>Fixed by trusting the city</span><strong>660</strong></div>
+                <div><span>Still unresolved</span><strong>469</strong></div>
+                <div><span>Automated recovery rate</span><strong>67.32%</strong></div>
+            </div>
+
+            <p>Two-thirds of the problem rows were resolved automatically, using only information already present in the data — no imputation, no guessing, just cross-checking one column against another.</p>
+
+            <h2>Triage: What's Actually Worth Fixing?</h2>
+            <p>469 rows remained unresolved, spread across 265 distinct zip/city/state combinations. Chasing all 265 individually isn't a good use of time — most of them are one-off data entry quirks. So I grouped the remaining problems by how often each exact combination recurred:</p>
+
+            <div class="code-block">table = still_broken_df[['cust_zip_code_prefix','cust_city','cust_state']].value_counts()
+high_frequency_problems = table[table > 10]
+single_count_noise = table[table == 1]</div>
+
+            <div class="result-box">Distinct problem combinations: 265<br>
+Recurring (&gt;10 occurrences): <strong>3</strong><br>
+Single-occurrence noise: 181</div>
+
+            <p>Only 3 combinations recurred more than 10 times — <code>bonfim paulista</code> (18 rows), <code>barra de sao joao</code> (13 rows), and <code>goitacazes</code> (11 rows). These looked like customers using an informal or outdated town name that simply isn't in the official CEP dataset — a real, recurring pattern worth fixing by hand. The other 181 were one-off, safe to leave as documented residual noise rather than chase individually.</p>
+
+            <h2>Manual Correction, Narrowly Applied</h2>
+            <p>For just those 3 recurring cities, I mapped the informal name to its correct official equivalent and applied the fix directly:</p>
+
+            <div class="code-block">zip_corrections = {
+    ('14110', 'bonfim paulista', 'sp'): 'ribeirao preto',
+    ('28880', 'barra de sao joao', 'rj'): 'casimiro de abreu',
+    ('28110', 'goitacazes', 'rj'): 'campos dos goytacazes',
+}</div>
+
+            <h2>Final Audit</h2>
+            <p>With the auto-healed and manually corrected data in place, I re-ran the same geometric validation from the start — this time grouping by customer ID first, to properly collapse the exploded join and avoid counting the same customer more than once.</p>
+
+            <div class="result-box">Total rows evaluated: 99,441<br>
+Successfully verified: <strong>99,014</strong><br>
+Remaining mismatches: 427<br>
+<strong>Final data integrity: 99.57%</strong></div>
+
+            <p>The 427 remaining mismatches are the accepted residual — mostly the single-occurrence noise identified during triage, where a one-off correction wouldn't be worth the effort relative to what it would improve. Every one of them is still fully traceable and filterable, not silently dropped.</p>
+
+            <h2>Summary</h2>
+            <p>In this project, I validated and repaired the geographic integrity of Meridian Distribution's customer location data:</p>
+            <ul>
+                <li>Cleaned and normalized both the customer table and Brazil's official CEP zip-range reference table (unicode, casing, zip-padding)</li>
+                <li>Ran an initial geometric validation, finding 1,435 of 99,441 customer records with a city/zip mismatch</li>
+                <li>Built an auto-healing step with two independent repair strategies, automatically resolving 67.32% of the mismatches</li>
+                <li>Triaged the remaining problems by recurrence, separating 3 systemic issues from 181 one-off cases</li>
+                <li>Manually corrected the 3 recurring problem cities, resolved down to their correct official names</li>
+                <li>Re-audited the full dataset, reaching 99.57% final geographic data integrity</li>
+            </ul>
+
+            </div>
+            <!-- end tab-customers -->
+
+            <h2>GitHub Repository</h2>
+            <p>
+                <a href="https://github.com/yelsanity/data-validation-pipeline" class="project-link">
+                    View Code on GitHub
+                </a>
+            </p>
+
+            <br><br>
+            <a href="index.html" class="back-link">&larr; Back to Portfolio</a>
+        </main>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var tabBtns = document.querySelectorAll('.tab-btn');
+            var panels = document.querySelectorAll('.tab-panel');
+
+            tabBtns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var target = this.getAttribute('data-tab');
+
+                    tabBtns.forEach(function (b) { b.classList.remove('active'); });
+                    this.classList.add('active');
+
+                    panels.forEach(function (p) {
+                        p.style.display = (p.id === 'tab-' + target) ? 'block' : 'none';
+                    });
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>

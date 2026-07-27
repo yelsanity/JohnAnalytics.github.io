@@ -3376,3 +3376,6 @@ body.generic-layout .image.main img {
     border-color: #245654;
     color: #fff !important;
 }
+.work-item h3 {
+    font-weight: 700;
+}

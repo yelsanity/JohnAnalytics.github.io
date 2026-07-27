@@ -66,3 +66,47 @@
 .result-grid div { display: flex; justify-content: space-between; font-size: 0.85rem; }
 .result-grid span { color: #666; }
 .result-grid strong { color: #222; font-family: 'Consolas', monospace; }
+
+
+/* ---------- Tabs ---------- */
+.tab-nav {
+    display: flex;
+    gap: 28px;
+    margin: 0 0 2rem;
+    border-bottom: 1px solid #e5e9e7;
+}
+ 
+.tab-btn {
+    background: none;
+    border: none;
+    color: #888;
+    font-size: 0.95rem;
+    font-weight: 600;
+    padding: 0 0 12px;
+    cursor: pointer;
+    font-family: inherit;
+    position: relative;
+}
+ 
+.tab-btn:hover {
+    color: #444;
+}
+ 
+.tab-btn.active {
+    color: #2fae8b;
+}
+ 
+.tab-btn.active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background-color: #2fae8b;
+}
+ 
+.tab-panel {
+    text-align: left;
+}
+ 

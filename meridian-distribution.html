@@ -50,6 +50,11 @@
                 </div>
             </div>
 
+            <div class="exec-summary">
+                <p class="exec-label">Executive Summary</p>
+                <p>This project analyzes 112k orders from Meridian Distribution a fictional logistics company built on Olist's public e-commerce dataset to find out where the process breaks down and what it costs. The data shows <strong>transit time, not internal processing, is the dominant bottleneck</strong> at 9.4 days per order (out of 12.6 total), and that delay is concentrated in five specific states. Under a hypothetical SLA penalty model, that delay puts an estimated <strong>4.44% of freight revenue ($94.4K) at risk</strong>.</p>
+            </div>
+
             <h2>Project Overview</h2>
             <p>Meridian Distribution is a fictional logistics company I created to frame this project the underlying data is Olist's public Brazilian e-commerce dataset (~112k order items). The goal was to build a genuine end-to-end distribution analytics pipeline: clean and validate raw data, create a proper data model, calculate business metrics in SQL, then bring it all into Power BI as an interactive dashboard.</p>
             <p>The central question I wanted the data to answer:</p>
@@ -171,6 +176,13 @@ WHERE order_status = "delivered"
                 <li>City-level joins to geographic coordinates matched 99.2% of records; the remainder were left unplotted rather than guessed</li>
             </ul>
 
+        <h2>Recommendations</h2>
+            <ul>
+                <li>Prioritize Alagoas, Maranhão, Sergipe, Piauí, and Ceará for a dedicated distribution hub or renegotiated carrier contracts these five states alone hold the highest concentration of delay-driven cost in the dataset.</li>
+                <li>Focus improvement efforts on transit and carrier performance, not internal approval speed approval accounts for only 0.4 of the 12.6 average total delivery days, while transit accounts for 9.4.</li>
+                <li>A formal SLA with tiered penalties could push carrier accountability (modeled at 4.44% of freight revenue, or $94.4K, under this framework) but penalties alone won't reduce transit time without the regional fixes above addressing the root cause.</li>
+            </ul>
+ 
             <hr class="section-divider">
 
             <h2>GitHub Repository</h2>
